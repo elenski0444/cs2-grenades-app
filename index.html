@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 База гранат</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <!-- Экран загрузки -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="cs2-logo">CS2</div>
+            <h1>База гранат</h1>
+            <div class="loading-spinner"></div>
+            <p>Загрузка данных с сервера...</p>
+        </div>
+    </div>
+
+    <!-- Toast уведомления -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Главный экран -->
+    <div id="main-screen" class="screen">
+        <header class="header">
+            <h1>CS2 База гранат</h1>
+            <div class="header-actions">
+                <button id="admin-btn" class="btn btn--secondary btn--sm">Админ</button>
+                <button id="refresh-btn" class="btn btn--secondary btn--sm">🔄</button>
+            </div>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-label">Карт:</span>
+                <span id="total-maps" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Гранат:</span>
+                <span id="total-grenades" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Онлайн:</span>
+                <span id="online-status" class="stat-value">●</span>
+            </div>
+        </div>
+
+        <div id="maps-grid" class="maps-grid">
+            <!-- Карты загружаются с сервера -->
+        </div>
+    </div>
+
+    <!-- Экран карты -->
+    <div id="map-screen" class="screen">
+        <header class="header">
+            <button id="back-from-map" class="btn btn--secondary btn--sm">← Назад</button>
+            <h1 id="map-title">Карта</h1>
+            <button id="reload-grenades" class="btn btn--secondary btn--sm">🔄</button>
+        </header>
+
+        <div class="side-selection">
+            <button class="side-btn active" data-side="T">T</button>
+            <button class="side-btn" data-side="CT">CT</button>
+        </div>
+
+        <div class="map-preview">
+            <div id="map-preview-container" class="map-preview-container">
+                <div id="map-preview-image" class="map-preview-image"></div>
+                <div id="map-points-overlay" class="map-points-overlay"></div>
+            </div>
+            <div class="map-legend">
+                <div class="legend-item">
+                    <div class="legend-dot smoke"></div>
+                    <span>💨 Дым</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot flash"></div>
+                    <span>💡 Флешка</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot he"></div>
+                    <span>💥 Граната</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot molotov"></div>
+                    <span>🔥 Молотов</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="search-container">
+                <input type="text" id="search-input" class="form-control" placeholder="Поиск гранат...">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-type="all">Все</button>
+                <button class="filter-btn" data-type="smoke">💨</button>
+                <button class="filter-btn" data-type="flash">💡</button>
+                <button class="filter-btn" data-type="he">💥</button>
+                <button class="filter-btn" data-type="molotov">🔥</button>
+            </div>
+        </div>
+
+        <div id="grenades-container" class="grenades-container">
+            <!-- Гранаты загружаются с сервера -->
+        </div>
+    </div>
+
+    <!-- Экран детали гранаты -->
+    <div id="grenade-detail-screen" class="screen">
+        <header class="header">
+            <button id="back-from-detail" class="btn btn--secondary btn--sm">← Назад</button>
+            <h1 id="grenade-detail-title">Детали гранаты</h1>
+        </header>
+
+        <div id="grenade-detail-content" class="grenade-detail">
+            <!-- Контент загружается с сервера -->
+        </div>
+    </div>
+
+    <!-- Админ экран -->
+    <div id="admin-screen" class="screen">
+        <header class="header">
+            <button id="back-from-admin" class="btn btn--secondary btn--sm">← Назад</button>
+            <h1>Админ панель</h1>
+        </header>
+
+        <div id="admin-login" class="admin-login">
+            <div class="card">
+                <div class="card__body">
+                    <h3>Вход в админ панель</h3>
+                    <p class="server-info">Подключение к серверу для администрирования</p>
+                    <div class="form-group">
+                        <label class="form-label">Пароль:</label>
+                        <input type="password" id="admin-password" class="form-control" placeholder="admin123">
+                    </div>
+                    <button id="login-btn" class="btn btn--primary">Войти</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-panel" class="admin-panel hidden">
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="add">Добавить гранату</button>
+                <button class="admin-tab" data-tab="manage">Управление</button>
+                <button class="admin-tab" data-tab="stats">Статистика</button>
+            </div>
+
+            <!-- Добавление гранат -->
+            <div id="add-tab" class="admin-tab-content active">
+                <div class="server-status">
+                    <span class="status-indicator online">●</span> Подключен к серверу API
+                </div>
+
+                <form id="add-grenade-form" class="admin-form">
+                    <div class="form-group">
+                        <label class="form-label">Название:</label>
+                        <input type="text" name="name" class="form-control" required 
+                               placeholder="Например: Смоук на Xbox">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Карта:</label>
+                        <select name="mapId" id="grenade-map-select" class="form-control" required>
+                            <option value="">Выберите карту</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Сторона:</label>
+                        <select name="side" class="form-control" required>
+                            <option value="">Выберите сторону</option>
+                            <option value="T">T (Террористы)</option>
+                            <option value="CT">CT (Контр-террористы)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Тип гранаты:</label>
+                        <select name="type" class="form-control" required>
+                            <option value="">Выберите тип</option>
+                            <option value="smoke">💨 Дымовая граната</option>
+                            <option value="flash">💡 Светошумовая граната</option>
+                            <option value="he">💥 Осколочная граната</option>
+                            <option value="molotov">🔥 Молотов/Коктейль</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Сложность:</label>
+                        <select name="difficulty" class="form-control" required>
+                            <option value="">Выберите сложность</option>
+                            <option value="Easy">🟢 Легко</option>
+                            <option value="Medium">🟡 Средне</option>
+                            <option value="Hard">🔴 Сложно</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" name="jumpThrow"> 
+                            <span class="checkbox-label">Требуется Jump Throw</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Координаты на карте:</label>
+                        <div class="coordinates-input">
+                            <div class="coord-group">
+                                <label>X (%):</label>
+                                <input type="number" name="x" class="form-control" 
+                                       min="0" max="100" step="0.1" placeholder="45.2">
+                            </div>
+                            <div class="coord-group">
+                                <label>Y (%):</label>
+                                <input type="number" name="y" class="form-control" 
+                                       min="0" max="100" step="0.1" placeholder="38.7">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Описание:</label>
+                        <textarea name="description" class="form-control" rows="3" required
+                                placeholder="Краткое описание гранаты и её эффекта..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Инструкции:</label>
+                        <textarea name="instructions" class="form-control" rows="4" required
+                                placeholder="Пошаговые инструкции по броску..."></textarea>
+                    </div>
+
+                    <!-- Загрузка файлов -->
+                    <div class="form-group">
+                        <label class="form-label">Скриншот позиции:</label>
+                        <input type="file" name="positionImage" class="form-control" 
+                               accept="image/*" data-preview="position-preview">
+                        <div id="position-preview" class="file-preview">
+                            Файл будет загружен в /uploads/images/
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Скриншот прицеливания:</label>
+                        <input type="file" name="aimingImage" class="form-control" 
+                               accept="image/*" data-preview="aiming-preview">
+                        <div id="aiming-preview" class="file-preview">
+                            Файл будет загружен в /uploads/images/
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Скриншот результата:</label>
+                        <input type="file" name="resultImage" class="form-control" 
+                               accept="image/*" data-preview="result-preview">
+                        <div id="result-preview" class="file-preview">
+                            Файл будет загружен в /uploads/images/
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Видео демонстрация:</label>
+                        <input type="file" name="video" class="form-control" 
+                               accept="video/*" data-preview="video-preview">
+                        <div id="video-preview" class="file-preview">
+                            Файл будет загружен в /uploads/videos/
+                        </div>
+                    </div>
+
+                    <div class="api-info">
+                        <p><strong>API запрос:</strong> POST /api/grenades</p>
+                        <p>Файлы загружаются через: POST /api/upload</p>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full-width">
+                        📤 Отправить на сервер
+                    </button>
+                </form>
+            </div>
+
+            <!-- Управление гранатами -->
+            <div id="manage-tab" class="admin-tab-content">
+                <div class="manage-controls">
+                    <input type="text" id="manage-search" class="form-control" 
+                           placeholder="Поиск гранат...">
+                    <button id="refresh-manage" class="btn btn--secondary">🔄 Обновить</button>
+                </div>
+
+                <div id="grenades-table" class="grenades-table">
+                    <!-- Данные загружаются с сервера -->
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div id="stats-tab" class="admin-tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Всего гранат</h3>
+                        <div class="stat-number" id="admin-total-grenades">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>По типам</h3>
+                        <div id="grenade-types-stats" class="type-stats">
+                            <div class="type-stat">
+                                <span>💨 Дым:</span> <span id="smoke-count">0</span>
+                            </div>
+                            <div class="type-stat">
+                                <span>💡 Флешка:</span> <span id="flash-count">0</span>
+                            </div>
+                            <div class="type-stat">
+                                <span>💥 Граната:</span> <span id="he-count">0</span>
+                            </div>
+                            <div class="type-stat">
+                                <span>🔥 Молотов:</span> <span id="molotov-count">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>По картам</h3>
+                        <div id="map-stats" class="map-stats">
+                            <!-- Статистика по картам -->
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Сервер</h3>
+                        <div class="server-stats">
+                            <div>Статус: <span class="status online">Онлайн</span></div>
+                            <div>API: <span id="api-status">/api/grenades</span></div>
+                            <div>Загрузки: <span id="uploads-status">/api/upload</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="confirm-title">Подтверждение</h3>
+            <p id="confirm-message">Вы уверены?</p>
+            <div class="modal-actions">
+                <button id="confirm-cancel" class="btn btn--secondary">Отмена</button>
+                <button id="confirm-ok" class="btn btn--primary">ОК</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно деталей скриншота -->
+    <div id="screenshot-modal" class="modal hidden">
+        <div class="screenshot-modal-content">
+            <button id="close-screenshot" class="close-screenshot">×</button>
+            <img id="screenshot-modal-image" alt="Скриншот">
+        </div>
+    </div>
+
+    <!-- Индикатор загрузки -->
+    <div id="loading-indicator" class="loading-indicator hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <span id="loading-text">Загрузка...</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
