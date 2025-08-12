@@ -1,0 +1,50 @@
+{
+  "grenades": [
+    {
+      "id": 1,
+      "mapId": "dust2",
+      "side": "T", 
+      "name": "Xbox Smoke из спавна T",
+      "type": "smoke",
+      "difficulty": "Easy",
+      "jumpThrow": true,
+      "description": "Стандартный смоук на Xbox из спавна террористов",
+      "instructions": "1. Встаньте у спавна T возле правой стены\n2. Прицельтесь в левый край здания\n3. Используйте джамп-бросок\n4. Смоук должен перекрыть Xbox",
+      "coordinates": {
+        "x": 45.2,
+        "y": 38.7
+      },
+      "screenshots": {
+        "position": null,
+        "aiming": null, 
+        "result": null
+      },
+      "video": null,
+      "createdAt": "2025-08-12T15:00:00Z",
+      "updatedAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": 2,
+      "mapId": "mirage",
+      "side": "T",
+      "name": "Jungle Smoke",
+      "type": "smoke", 
+      "difficulty": "Easy",
+      "jumpThrow": true,
+      "description": "Блокировка джангла из спавна T",
+      "instructions": "1. Встаньте в углу спавна T\n2. Прицельтесь в край здания джангла\n3. Джамп-бросок\n4. Смоук закроет джангл",
+      "coordinates": {
+        "x": 70.2,
+        "y": 30.5
+      },
+      "screenshots": {
+        "position": null,
+        "aiming": null,
+        "result": null
+      },
+      "video": null,
+      "createdAt": "2025-08-12T15:00:00Z", 
+      "updatedAt": "2025-08-12T15:00:00Z"
+    }
+  ]
+}

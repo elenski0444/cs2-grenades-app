@@ -1,0 +1,68 @@
+{
+  "maps": [
+    {
+      "id": "dust2",
+      "name": "Dust2", 
+      "logo": null,
+      "preview": null,
+      "isDefault": true,
+      "createdAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": "mirage",
+      "name": "Mirage",
+      "logo": null, 
+      "preview": null,
+      "isDefault": true,
+      "createdAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": "inferno", 
+      "name": "Inferno",
+      "logo": null,
+      "preview": null,
+      "isDefault": true,
+      "createdAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": "nuke",
+      "name": "Nuke", 
+      "logo": null,
+      "preview": null,
+      "isDefault": true,
+      "createdAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": "vertigo",
+      "name": "Vertigo",
+      "logo": null,
+      "preview": null, 
+      "isDefault": true,
+      "createdAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": "overpass",
+      "name": "Overpass",
+      "logo": null,
+      "preview": null,
+      "isDefault": true, 
+      "createdAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": "ancient",
+      "name": "Ancient",
+      "logo": null,
+      "preview": null,
+      "isDefault": true,
+      "createdAt": "2025-08-12T15:00:00Z"
+    },
+    {
+      "id": "anubis", 
+      "name": "Anubis",
+      "logo": null,
+      "preview": null,
+      "isDefault": true,
+      "createdAt": "2025-08-12T15:00:00Z"
+    }
+  ]
+}
